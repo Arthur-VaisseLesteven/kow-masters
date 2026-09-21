@@ -262,3 +262,15 @@ qualifications2026.ajouter(
     .puis("Rawulf")
     .enDernier("Pinus"),
 );
+
+qualifications2026.ajouter(
+  EvenementQualificatif.nommé("Tournoi Jurassien 3")
+    .surUnWeekEnd()
+    .avecPourClassement()
+    .enPremier("MyNicknameIsBetterThanYours")
+    .puis("DerHeldderWelt")
+    .puis("Fungus")
+    .puis("Dunk")
+    .puis("Bynouz")
+    .enDernier("Garuses"),
+);
