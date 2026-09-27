@@ -274,3 +274,15 @@ qualifications2026.ajouter(
     .puis("Bynouz")
     .enDernier("Garuses"),
 );
+
+qualifications2026.ajouter(
+  EvenementQualificatif.nommé("Rentrée KoW")
+    .surUnJour()
+    .avecPourClassement()
+    .enPremier("Alexlesec")
+    .puis("FaO")
+    .puis("Orckel")
+    .puis("expunk")
+    .puis("KENZO")
+    .enDernier("Twerk"),
+);
