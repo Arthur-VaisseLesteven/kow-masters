@@ -280,7 +280,7 @@ qualifications2026.ajouter(
     .surUnJour()
     .avecPourClassement()
     .enPremier("Alexlesec")
-    .puis("FaO")
+    .puis("Fao")
     .puis("Orckel")
     .puis("expunk")
     .puis("KENZO")
