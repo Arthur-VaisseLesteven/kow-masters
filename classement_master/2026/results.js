@@ -286,3 +286,15 @@ qualifications2026.ajouter(
     .puis("KENZO")
     .enDernier("Twerk"),
 );
+
+qualifications2026.ajouter(
+  EvenementQualificatif.nommé("King of Guild 2026")
+    .surUnWeekEnd()
+    .avecPourClassement()
+    .enPremier("Knurlnien")
+    .puis("Chapelier")
+    .puis("Kutchuc")
+    .puis("Beji")
+    .puis("Lauzerg974")
+    .enDernier("Helvain"),
+);

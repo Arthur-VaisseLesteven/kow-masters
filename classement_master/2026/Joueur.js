@@ -6,6 +6,7 @@ const JoueursEtRegions = {
   Arkhaon: "Violet",
   Astrabell: "Rouge",
   Balthus: "Violet",
+  Beji: "Orange",
   biak40: "Orange",
   BOSS: "Rouge",
   BrG: "Cyan",
