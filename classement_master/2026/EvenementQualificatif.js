@@ -1,6 +1,5 @@
 /**
  * Un événement qualificatif.
- * Un événement possede un nom, une durée (journée ou week-end) et un classement des participants.
  */
 class EvenementQualificatif {
   constructor(donnees) {
@@ -15,10 +14,12 @@ class EvenementQualificatif {
         pseudonyme: this.donnees.classement[i],
         classementIndividuel: {
           nom: this.donnees.nom,
+          type: this.donnees.type,
+          format: this.donnees.format,
           score: this.score(
-            i,
+            i + 1,
             this.donnees.classement.length,
-            this.donnees.duree,
+            this.donnees.format
           ),
           rang: i + 1,
           totalParticipants: this.donnees.classement.length,
@@ -29,21 +30,33 @@ class EvenementQualificatif {
     return resultatsIndividuels;
   }
 
-  score(classement, nombreDeParticipants, duree) {
-    return Math.max(
+  score(rang, nombreDeParticipants, format) {
+    // Base : (Nombre de participants / 2) arrondi au supérieur - (Rang - 1)
+    const base = Math.max(
       0,
-      Math.floor(nombreDeParticipants / 2) -
-        classement +
-        this.bonusPoints(classement, duree),
+      Math.ceil(nombreDeParticipants / 2) - (rang - 1)
     );
+
+    const bonus = this.bonusPoints(rang, nombreDeParticipants, format);
+
+    return base + bonus;
   }
 
-  bonusPoints(classement, duree) {
-    if (duree === "journée") return 0;
-    if (classement === 0) return 6;
-    if (classement === 1) return 3;
-    if (classement === 2) return 1;
-    else return 0;
+  bonusPoints(rang, nombreDeParticipants, format) {
+    // Bonus uniquement pour les tournois sur week-end
+    if (format !== FormatEvenement.WEEKEND) return 0;
+
+    if (nombreDeParticipants >= 11) {
+      if (rang === 1) return 6;
+      if (rang === 2) return 3;
+      if (rang === 3) return 1;
+      return 0;
+    } else {
+      // 10 joueurs ou moins
+      if (rang === 1) return 4;
+      if (rang === 2) return 2;
+      return 0;
+    }
   }
 
   static nommé(nom) {
@@ -54,17 +67,28 @@ class EvenementQualificatif {
 class EvenementQualificatifBuilder {
   constructor(nom) {
     this.nom = nom;
-    this.duree = null;
+    this.format = FormatEvenement.JOUR;
+    this.type = TypeEvenement.PRESENTIEL;
     this.classement = [];
   }
 
   surUnJour() {
-    this.duree = "journée";
+    this.format = FormatEvenement.JOUR;
     return this;
   }
 
   surUnWeekEnd() {
-    this.duree = "week-end";
+    this.format = FormatEvenement.WEEKEND;
+    return this;
+  }
+
+  digital() {
+    this.type = TypeEvenement.DIGITAL;
+    return this;
+  }
+
+  ligue() {
+    this.type = TypeEvenement.LIGUE;
     return this;
   }
 
@@ -75,7 +99,8 @@ class EvenementQualificatifBuilder {
   construire() {
     return new EvenementQualificatif({
       nom: this.nom,
-      duree: this.duree,
+      format: this.format,
+      type: this.type,
       classement: this.classement,
     });
   }
