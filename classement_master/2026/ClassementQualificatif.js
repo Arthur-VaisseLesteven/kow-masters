@@ -79,9 +79,9 @@ class ClassementQualificatif {
 
                 //titre et national
                 if (classement[i].Joueur === this.masterEnTitre) {
-                    classement[i]["Qualification"] = "Titre";
-                } else if (i < 15) {
-                  classement[i]["Qualification"] = "National";
+                    classement[i]["Qualification"] = "Champion";
+                } else if (placesNationalesAttribuees < 15 && classement[i].Points >= 1) {
+                  classement[i]["Qualification"] = "Nationale";
                   placesNationalesAttribuees++;
                 }
             }
@@ -104,7 +104,7 @@ class ClassementQualificatif {
 
               // Si sa région n'a pas encore de qualifié, il prend la place
               if (!regionsQualifiees.has(joueur.Region)) {
-                  joueur.Qualification = "Régional";
+                  joueur.Qualification = "Régionale";
                   regionsQualifiees.add(joueur.Region);
               }
           }

@@ -11,18 +11,22 @@
     <script src="results.js"></script>
     <script src="ui-components.js"></script>
 </head>
-<body>
-    <div id="master-ranking">
-    </div>
+<body style="background-color: #f5f5f5; margin-top: 50px;">
+    <div id="master-ranking"></div>
+
     <script defer>
+       // Création du composant
        const viz = document.createElement('visualisation-classement-qualificatif');
 
-        viz.classementQualificatif = qualifications2027;
+       // Injection des données
+       viz.data = qualifications2027;
 
-        document.getElementById("master-ranking").appendChild(viz);
+       // Ajout au DOM
+       document.getElementById("master-ranking").appendChild(viz);
 
-
-       console.log("Nombre de joueurs dans le classement :", qualifications2027.classement().length);
+       // Petit test pour le Master (pour voir le badge jaune)
+       // Décommente la ligne ci-dessous et rafraîchis pour tester
+       // qualifications2027.definirMasterEnTitre("Knurlnien"); viz.data = qualifications2027;
     </script>
 </body>
 </html>

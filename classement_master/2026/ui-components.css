@@ -1,14 +1,16 @@
 visualisation-classement-qualificatif {
     display: flex;
     flex-direction: column;
-    max-width: 80%;
+    max-width: 90%;
     margin: 0 auto;
+    font-family: sans-serif;
 }
 
 .header-line,
 .player-card {
     display: flex;
     padding: 12px 16px;
+    align-items: center;
 }
 
 .header-line {
@@ -52,6 +54,39 @@ visualisation-classement-qualificatif {
 .header-line .col-rank,
 .header-line .col-username {
     color: white;
+}
+/* rajout 2027 */
+.col-qualif {
+    flex: 1.5 !important;
+}
+
+/* BADGES DE QUALIFICATION */
+.badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.qualif-titre {
+    background-color: #f1c40f;
+    color: #000;
+}
+
+.qualif-national {
+    background-color: #2ecc71;
+    color: #fff;
+}
+
+.qualif-regional {
+    background-color: #3498db;
+    color: #fff;
+}
+
+.qualif-aucune {
+    background-color: #bdc3c7;
+    color: #333;
 }
 
 .clickable {
@@ -153,4 +188,3 @@ visualisation-classement-qualificatif {
 .event-detail.bottom-event .event-points {
     color: #95a5a6;
 }
-

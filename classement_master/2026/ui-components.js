@@ -1,13 +1,21 @@
 class VisualisationClassementQualificatif extends HTMLElement {
-    constructor(classementQualificatif) {
+    constructor() {
         super();
-        this.classementQualificatif = classementQualificatif;
+        this._classementQualificatif = null;
         this.sortColumn = 'Classement';
         this.sortAscending = true;
     }
 
-    connectedCallback() {
+
+    set data(classementQualificatif) {
+        this._classementQualificatif = classementQualificatif;
         this.render();
+    }
+
+    connectedCallback() {
+        if (this._classementQualificatif) {
+            this.render();
+        }
     }
 
     sortClassement(classement) {
@@ -39,7 +47,10 @@ class VisualisationClassementQualificatif extends HTMLElement {
     }
 
     render() {
-        const sortedClassement = this.sortClassement(this.classementQualificatif.classement());
+        if (!this._classementQualificatif) return;
+
+
+        const sortedClassement = this.sortClassement(this._classementQualificatif.classement());
 
         this.innerHTML = `
             <div class="header-line">
@@ -48,25 +59,17 @@ class VisualisationClassementQualificatif extends HTMLElement {
                 <span class="col-events" data-column="Evenements" style="cursor: pointer;">Evenements ${this.getSortIndicator('Evenements')}</span>
                 <span class="col-points" data-column="Points" style="cursor: pointer;">Points ${this.getSortIndicator('Points')}</span>
                 <span class="col-region" data-column="Region" style="cursor: pointer;">Région ${this.getSortIndicator('Region')}</span>
+                <span class="col-qualif" data-column="Qualification" style="cursor: pointer;">Qualification ${this.getSortIndicator('Qualification')}</span>
             </div>
-            <div class="players">
-                ${sortedClassement.map((joueur) => {
-                    return `<classement-individuel
-                        rang="${joueur.Classement}"
-                        pseudonyme="${joueur.Joueur}"
-                        evenements="${joueur.Evenements}"
-                        points="${joueur.Points}"
-                        region="${joueur.Region}"
-                        ${joueur.Details.map((event, index) => `
-                            event-${index}-name="${event.nom}"
-                            event-${index}-score="${event.score}"
-                            event-${index}-rank="${event.rang}"
-                            event-${index}-total="${event.totalParticipants}"
-                        `).join('')}
-                    ></classement-individuel>`
-                }).join('')}
-            </div>
+            <div class="players"></div>
         `;
+
+        const playersContainer = this.querySelector('.players');
+        sortedClassement.forEach(joueurData => {
+            const playerElement = document.createElement('classement-individuel');
+            playerElement.joueur = joueurData; // On passe l'objet complet
+            playersContainer.appendChild(playerElement);
+        });
 
         // Attach click event listeners to header cells
         this.querySelectorAll('.header-line span[data-column]').forEach(span => {
@@ -85,53 +88,65 @@ class VisualisationClassementQualificatif extends HTMLElement {
 }
 
 class ClassementIndividuel extends HTMLElement {
-    constructor() {
-        super();
+  constructor() {
+    super();
+    this._joueur = null;
+  }
+
+  set joueur(data) {
+    this._joueur = data;
+    this.render();
+  }
+
+  connectedCallback() {
+    if (this._joueur){
+      this.render();
+    }
+  }
+
+  render() {
+    if (!this._joueur) return;
+    const j = this._joueur;
+
+    let badgeHtml = '';
+
+    if (j.Qualification === "Champion") {
+        badgeHtml = `<span class="badge qualif-titre">Champion</span>`;
+    } else if (j.Qualification === "Nationale") {
+        badgeHtml = `<span class="badge qualif-national">Nationale</span>`;
+    } else if (j.Qualification === "Régionale") {
+        badgeHtml = `<span class="badge qualif-regional">Régionale</span>`;
     }
 
-    connectedCallback() {
-        this.render();
-    }
+    this.innerHTML = `
+        <div class="player-card">
+            <span class="col-rank">#${j.Classement}</span>
+            <span class="col-username">${j.Joueur}</span>
+            <span class="col-events">${j.Evenements}</span>
+            <span class="col-points clickable">${j.Points}</span>
+            <span class="col-region">${j.Region}</span>
+            <span class="col-qualif">${badgeHtml}</span>
+        </div>
+    `;
 
-    render() {
-        this.innerHTML = `
-            <div class="player-card">
-                <span class="col-rank">#${this.getAttribute('rang')}</span>
-                <span class="col-username">${this.getAttribute('pseudonyme')}</span>
-                <span class="col-events">${this.getAttribute('evenements')}</span>
-                <span class="col-points clickable">${this.getAttribute('points')}</span>
-                <span class="col-region">${this.getAttribute('region')}</span>
-            </div>
-        `;
+    this.querySelector('.col-points').addEventListener('click', () => this.showDetailsPopin());
+}
 
-        this.querySelector('.col-points').addEventListener('click', () => this.showDetailsPopin());
-    }
-
-    showDetailsPopin() {
-        document.body.appendChild(new DetailsPopin({pseudonyme: this.getAttribute('pseudonyme'), details: this.#eventDetails()}));
-    }
-
-    #eventDetails() {
-        const details = [];
-        let index = 0;
-        while (this.hasAttribute(`event-${index}-name`)) {
-            details.push({
-                name: this.getAttribute(`event-${index}-name`),
-                score: this.getAttribute(`event-${index}-score`),
-                rank: this.getAttribute(`event-${index}-rank`),
-                total: this.getAttribute(`event-${index}-total`)
-            });
-            index++;
-        }
-        return details;
-    }
+  showDetailsPopin() {
+    const popin = document.createElement('details-popin');
+    popin.pseudonyme = this._joueur.Joueur;
+    popin.details = this._joueur.Details;
+    popin.top4 = this._joueur.Top4;
+    document.body.appendChild(popin);
+  }
 }
 
 class DetailsPopin extends HTMLElement {
-    constructor({pseudonyme: pseudonyme, details: details}) {
-        super();
-        this.details = details;
-        this.pseudonyme = pseudonyme;
+    constructor() {
+      super();
+      this.pseudonyme = "";
+      this.details = [];
+      this.top4 = [];
     }
 
     close() {
@@ -143,41 +158,44 @@ class DetailsPopin extends HTMLElement {
     }
 
     render() {
-        this.innerHTML = `
-            <div class="popin-overlay">
-                <div class="popin-content">
-                    <div class="popin-header">
-                        <h3>Détails des points - ${this.pseudonyme}</h3>
-                        <button class="popin-close">&times;</button>
-                    </div>
-                    <div class="popin-body">
-                        ${this.details.map((detail, index) => `
-                            <div class="event-detail ${index < 4 ? 'top-event' : 'bottom-event'}">
-                                <span class="event-name">${detail.name} (${detail.rank}/${detail.total})</span>
-                                <span class="event-points">${detail.score} points</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            </div>
-        `;
+      // On vérifie si l'événement fait partie du top 4 (qui a rapporté des points)
+      const estDansLeTop4 = (detail) => this.top4.includes(detail);
 
-        // Add click listener to close button
-        const closeButton = this.querySelector('.popin-close');
-        if (closeButton) {
-            closeButton.addEventListener('click', () => this.close());
-        }
+      this.innerHTML = `
+          <div class="popin-overlay">
+              <div class="popin-content">
+                  <div class="popin-header">
+                      <h3>Détails des points - ${this.pseudonyme}</h3>
+                      <button class="popin-close">&times;</button>
+                  </div>
+                  <div class="popin-body">
+                      ${this.details.map((detail) => {
+                          const compteDansLeTop4 = estDansLeTop4(detail);
 
-        // Add click listener to overlay to close when clicking outside
-        const overlay = this.querySelector('.popin-overlay');
-        if (overlay) {
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) {
-                    this.close();
-                }
-            });
-        }
-    }
+                          // Petit indicateur pour le type d'événement
+                          let badgeType = '';
+                          if (detail.type === TypeEvenement.DIGITAL) badgeType = ' [Digital]';
+                          if (detail.type === TypeEvenement.LIGUE) badgeType = ' [Ligue]';
+
+                          return `
+                          <div class="event-detail ${compteDansLeTop4 ? 'top-event' : 'bottom-event'}">
+                              <span class="event-name">${detail.nom}${badgeType} (${detail.rang}/${detail.totalParticipants})</span>
+                              <span class="event-points">${detail.score} pts</span>
+                          </div>
+                      `}).join('')}
+                  </div>
+              </div>
+          </div>
+      `;
+
+      // Fermeture
+      this.querySelector('.popin-close').addEventListener('click', () => this.close());
+
+      const overlay = this.querySelector('.popin-overlay');
+      overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) this.close();
+      });
+  }
 }
 
 customElements.define('details-popin', DetailsPopin);
