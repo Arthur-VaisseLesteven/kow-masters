@@ -62,26 +62,26 @@ visualisation-classement-qualificatif {
 
 /* BADGES DE QUALIFICATION */
 .badge {
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 0.85em;
-    font-weight: bold;
-    display: inline-block;
+    padding: 4px 10px !important;
+    border-radius: 12px !important;
+    font-size: 0.85em !important;
+    font-weight: bold !important;
+    display: inline-block !important;
 }
 
 .qualif-titre {
-    background-color: #f1c40f;
-    color: #000;
+    background-color: #f1c40f !important;
+    color: #000 !important;
 }
 
 .qualif-national {
-    background-color: #2ecc71;
-    color: #fff;
+    background-color: #2ecc71 !important;
+    color: #fff !important;
 }
 
 .qualif-regional {
-    background-color: #3498db;
-    color: #fff;
+    background-color: #3498db !important;
+    color: #fff !important;
 }
 
 .qualif-aucune {
